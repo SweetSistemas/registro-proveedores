@@ -68,7 +68,7 @@ assert.equal(await pagina.getByRole('button', { name: 'Equipo' }).count(), 0);
 const v = pagina.locator('#ventana');
 const guardar = n => v.getByRole('button', { name: n }).click();
 const alta = async (nombre, tipos, mas = {}, contactos = []) => {
-  await pagina.locator('.buscador').getByRole('button').click();
+  await pagina.locator('.buscador').getByRole('button', { name: 'Añadir proveedor' }).click();
   await v.getByLabel('Nombre').first().fill(nombre);
   for (const t of tipos) await v.getByLabel(t, { exact: true }).check();
   for (const [k, t] of Object.entries(mas)) await v.getByLabel(k, { exact: true }).fill(t);
@@ -90,7 +90,7 @@ await alta('<img src=x onerror=alert(1)>', ['Gas', 'Saman Hotel Boutique'], { 'D
 await alta('Ñandú Lavandería', ['Lavandería', 'Saman Hotel Boutique', 'Villa Dolce Vita', 'Nommadas Jero'], { 'Teléfono general': '+34 600 000 002' }); await espera('3 proveedores');
 await alta('Red de prueba', ['Red y wifi', 'Telefonía', 'Soporte informático', 'Nommadas Jero']); await espera('4 proveedores');
 assert.equal(await pagina.locator('main img').count(), 0);
-assert.deepEqual(await pagina.locator('.categoria > h2').allTextContents(), ['Sistemas informáticos', 'Suministros', 'Servicios']);
+assert.deepEqual(await pagina.locator('.categoria > h2').evaluateAll(x => x.map(y => y.firstChild.data)), ['Sistemas informáticos', 'Suministros', 'Servicios']);
 
 // Duplicados
 await alta('panadería  ejemplo', ['Agua', 'Saman Hotel Boutique']); await espera('Ya hay un proveedor con ese nombre');
@@ -98,6 +98,16 @@ await v.getByLabel('Nombre').first().fill('Otra'); await v.getByLabel('CIF').fil
 await guardar('Añadir proveedor'); await espera('ese CIF');
 await v.evaluate(x => { x.scrollTop = 0; }); await foto('3-formulario'); await pulsar('Cancelar'); if (capturas) await pagina.evaluate(() => { document.querySelector('#aviso').hidePopover(); for (const t of document.querySelectorAll('.tipo')) if (t.textContent.includes('<img')) t.remove(); });
 await foto('4-principal');
+
+// Tema: sistema, claro y oscuro; se recuerda al recargar
+const fondo = () => pagina.evaluate(() => getComputedStyle(document.querySelector('.buscador')).backgroundColor);
+const claro = await fondo();
+await pagina.emulateMedia({ colorScheme: 'dark' }); const oscuro = await fondo(); assert.notEqual(claro, oscuro);
+await pagina.getByLabel('Tema', { exact: true }).selectOption('claro'); assert.equal(await fondo(), claro);
+await pagina.emulateMedia({ colorScheme: 'light' }); await pagina.getByLabel('Tema', { exact: true }).selectOption('oscuro'); await pagina.reload(); await espera('4 proveedores');
+assert.equal(await fondo(), oscuro); await foto('10-oscuro'); if (capturas) { await pagina.setViewportSize({ width: 1920, height: 1080 }); await pagina.evaluate(() => scrollTo(0, 620)); await foto('12-ancho'); await pagina.evaluate(() => scrollTo(0, 0)); await pagina.setViewportSize({ width: 1280, height: 860 }); }
+await pagina.getByRole('button', { name: 'Panadería Ejemplo' }).first().click(); await pulsar('Editar'); await foto('11-oscuro-formulario'); await pulsar('Cancelar');
+await pagina.getByLabel('Tema', { exact: true }).selectOption('sistema'); assert.equal(await fondo(), claro);
 
 // Buscar y filtrar
 const buscar = pagina.getByLabel('Buscar');
@@ -133,15 +143,35 @@ assert.match(rpc('admin_panel', { p_token: tokenBerta }).body, /Solo un administ
 assert.match(rpc('eliminar_proveedor', { p_token: tokenBerta, p_id: '00000000-0000-0000-0000-000000000000' }).body, /Solo un administrador/);
 
 // Administración
-await pulsar('Berta Pérez'); await pulsar('Cerrar sesión'); await entrar('Ana Admin', '1111'); await espera('Descargar');
+// Perfil
+await pagina.getByLabel('Mi perfil').click(); await v.getByLabel('Nombre y apellido').fill('ana admin'); await pulsar('Guardar perfil'); await espera('Ya hay una cuenta con ese nombre');
+await v.getByLabel('Nombre y apellido').fill('Berta  Pérez Gil'); await v.getByLabel('Puesto').fill('Gobernanta'); await foto('9-perfil'); await pulsar('Guardar perfil'); await espera('Perfil guardado');
+await pagina.getByRole('button', { name: 'Mi perfil' }).getByText('Berta Pérez Gil').waitFor();
+
+// Tipos y categorías nuevas, sin perder lo escrito en el formulario
+await pagina.getByLabel('Añadir proveedor de Amenities').click(); assert.ok(await v.getByLabel('Amenities').isChecked());
+await v.getByLabel('Nombre', { exact: true }).fill('Flores de prueba');
+const suministros = v.locator('fieldset', { hasText: 'Amenities' });
+await suministros.getByText('Añadir otro tipo').click(); await suministros.getByPlaceholder('Tipo nuevo').fill('amenities'); await suministros.getByRole('button', { name: 'Añadir', exact: true }).click(); await espera('ya está en la lista');
+await suministros.getByPlaceholder('Tipo nuevo').fill('Flores'); await pagina.keyboard.press('Enter'); await v.getByLabel('Flores', { exact: true }).waitFor(); assert.ok(await v.getByLabel('Flores', { exact: true }).isChecked());
+await v.getByText('Añadir otra categoría').click(); await v.getByPlaceholder('Categoría nueva').fill('Eventos'); await v.getByPlaceholder('Su primer tipo').fill('Música');
+await v.locator('.enlinea:visible').getByRole('button', { name: 'Añadir' }).click(); assert.ok(await v.getByLabel('Música').isChecked());
+assert.equal(await v.getByLabel('Nombre', { exact: true }).inputValue(), 'Flores de prueba');
+await v.getByLabel('Villa Dolce Vita').check(); await guardar('Añadir proveedor'); await espera('Proveedor añadido');
+assert.deepEqual(await pagina.locator('.categoria > h2').allTextContents(), ['Sistemas informáticos1 proveedor', 'Suministros4 proveedores', 'Servicios1 proveedor', 'Eventos1 proveedor']);
+await pagina.locator('.pestanas').getByText('Eventos').click(); assert.equal(await pagina.locator('.categoria').count(), 1); await pagina.locator('.pestanas').getByText('Todas').click();
+for (const [f, a] of [['admin_renombrar_categoria', { p_id: 1, p_nombre: 'Nada' }], ['admin_quitar_categoria', { p_id: 1 }]]) assert.match(rpc(f, { p_token: tokenBerta, ...a }).body, /Solo un administrador/);
+assert.match(rpc('crear_tipo', { p_token: 'x', p_categoria_id: 1, p_nombre: 'Nada' }).body, /P0401/);
+assert.match(rpc('crear_categoria', { p_token: 'x', p_nombre: 'Nada', p_tipo: 'Nada' }).body, /P0401/);
+await pagina.getByLabel('Mi perfil').click(); await pulsar('Cerrar sesión'); await entrar('Ana Admin', '1111'); await espera('Descargar');
 await pulsar('Equipo'); await espera(codigo); await foto('6-equipo');
 await pagina.locator('.persona', { hasText: 'Berta' }).getByText('PIN nuevo').click(); await pulsar('Crear PIN provisional'); await espera('PIN provisional de');
 const provisional = await pagina.locator('.codigo').textContent(); assert.match(provisional, /^\d{4}$/); await pulsar('Cerrar');
-assert.ok(JSON.parse(rpc('entrar', { p_nombre: 'Berta Pérez', p_pin: provisional }).body).token);
+assert.ok(JSON.parse(rpc('entrar', { p_nombre: 'Berta Pérez Gil', p_pin: provisional }).body).token);
 await pulsar('Equipo'); await pagina.getByLabel('Código nuevo').fill('nuevo-1'); await pulsar('Cambiar código'); await espera('Código cambiado'); await espera('nuevo-1');
 await pagina.locator('.persona', { hasText: 'Berta' }).getByText('Eliminar').click(); await pulsar('Eliminar cuenta'); await espera('1 persona'); await pulsar('Cerrar');
-await espera('4 proveedores');
-await abrirFicha('Red de prueba'); await pulsar('Eliminar'); await pulsar('Eliminar proveedor'); await espera('3 proveedores');
+await espera('5 proveedores');
+await abrirFicha('Red de prueba'); await pulsar('Eliminar'); await pulsar('Eliminar proveedor'); await espera('4 proveedores');
 
 // Tipos y centros
 await pulsar('Tipos y centros'); await v.getByText('Centros (10)').click(); await foto('8-listas');
@@ -149,7 +179,9 @@ await pagina.getByLabel('Añadir a Centros').fill('Centro de prueba'); await v.l
 await pagina.getByLabel('Añadir a Centros').fill('centro de  PRUEBA'); await v.locator('details[open]').getByRole('button', { name: 'Añadir', exact: true }).click(); await espera('ya está en la lista');
 await pagina.getByLabel('Cambiar nombre de Centro de prueba').click(); await v.locator('li').getByRole('textbox').fill('Centro renombrado'); await pulsar('Guardar');
 await pagina.getByLabel('Quitar Centro renombrado').click(); await espera('Centros (10)');
-await pagina.getByLabel('Quitar Villa Dolce Vita').click(); await espera('hay proveedores que lo tienen marcado'); await pulsar('Cerrar');
+await pagina.getByLabel('Quitar Villa Dolce Vita').click(); await espera('hay proveedores que lo tienen marcado');
+await v.getByText('Eventos (1)').click(); await v.locator('details[open]').getByText('Quitar la categoría entera').last().click(); await espera('hay proveedores en esta categoría');
+await v.getByLabel('Nombre de la categoría Eventos').fill('Fiestas'); await v.locator('details[open]').getByText('Cambiar nombre de la categoría').last().click(); await v.getByText('Fiestas (1)').waitFor(); await pulsar('Cerrar');
 assert.match(rpc('admin_guardar_opcion', { p_token: 'x', p_categoria_id: null, p_id: null, p_nombre: 'Nada' }).body, /P0401/);
 assert.match(rpc('admin_quitar_opcion', { p_token: 'x', p_categoria_id: null, p_id: 1 }).body, /P0401/);
 
@@ -161,6 +193,7 @@ assert.match(registro('nuevo-1'), /altas están cerradas/);
 // Bloqueo tras 5 fallos, incluso con el PIN bueno; y sesión caducada
 for (let i = 0; i < 5; i++) assert.match(rpc('entrar', { p_nombre: 'Ana Admin', p_pin: '0000' }).body, /no son correctos/);
 assert.match(rpc('entrar', { p_nombre: 'Ana Admin', p_pin: '1111' }).body, /Demasiados intentos/);
+assert.ok(await pagina.evaluate(() => [...document.querySelectorAll('main, main *')].every(e => [...e.childNodes].every(n => n.data !== '0'))), 'cero suelto');
 await pagina.setViewportSize({ width: 390, height: 844 }); await foto('7-movil');
 assert.ok(await pagina.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'desborda en móvil');
 psql(BD, `update privado.sesiones set caduca_en = now() - interval '1 minute'`);

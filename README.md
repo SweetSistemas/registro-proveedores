@@ -6,7 +6,7 @@ Web para que el personal de la cadena apunte y consulte los proveedores.
 - `supabase/`: scripts SQL numerados, en el orden en que se ejecutan.
 - `pruebas/`: prueba completa con una base de datos local. Uso: `node pruebas/prueba.mjs` (necesita PostgreSQL y Playwright).
 
-El administrador añade, renombra y quita tipos y centros desde "Tipos y centros", sin tocar el código.
+Todo el personal puede añadir tipos y categorías desde el formulario. El administrador los renombra y los quita, y gestiona los centros, en "Tipos y centros".
 
 ## Acceso
 

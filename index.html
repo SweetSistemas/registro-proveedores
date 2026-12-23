@@ -6,111 +6,142 @@
 <meta name="robots" content="noindex, nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src https://rvitthizxryqhxnvodvz.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Registro de proveedores</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='3' y='3' width='22' height='26' rx='3' fill='%23173b45'/><path d='M25 6h4v5h-4zM25 13h4v5h-4zM25 20h4v5h-4z' fill='%23b51f52'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='3' y='3' width='22' height='26' rx='3' fill='%231d2350'/><path d='M25 6h4v5h-4zM25 13h4v5h-4zM25 20h4v5h-4z' fill='%23b51f52'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap">
 <style>
   :root {
-    --mesa: #dce6e8; --hoja: #ffffff; --tinta: #173b45; --suave: #4f6a72; --linea: #c6d4d7;
-    --sello: #b51f52; --sello-osc: #93163f; --error: #a3180f;
+    color-scheme: light dark;
+    --noche: light-dark(#1d2350, #3d477c); --tinta: light-dark(#1b2a4a, #e9edf9); --suave: light-dark(#55637f, #aeb9d8); --linea: light-dark(#d5dcea, #3a4370);
+    --hoja: light-dark(#ffffff, #252c4e); --fondo: light-dark(#e6ecf6, #101429); --fondo-alto: light-dark(#f1f4fb, #181d3a); --papel: light-dark(#ffffff, #161b35);
+    --campo: light-dark(#ffffff, #171c37); --borde: light-dark(#8d9ab6, #6b78a8); --boton-a: light-dark(#ffffff, #3a4470); --boton-b: light-dark(#eef2f9, #2f385f); --boton-canto: light-dark(#b9c4da, #151a34);
+    --realce: light-dark(#000000, #ffffff); --hundido: light-dark(#eef2fa, #1b213f);
+    --mezcla: 80%; --sello: #b51f52; --sello-osc: light-dark(#8f1540, #6d1032); --error: light-dark(#a3180f, #ff9d94);
+    --sombra: 0 1px 2px light-dark(rgba(29, 35, 80, .14), rgba(0, 0, 0, 0.24)), 0 8px 22px -8px light-dark(rgba(29, 35, 80, .3), rgba(0, 0, 0, 0.51));
+    --sombra-alta: 0 2px 4px light-dark(rgba(29, 35, 80, .16), rgba(0, 0, 0, 0.27)), 0 20px 40px -12px light-dark(rgba(29, 35, 80, .45), rgba(0, 0, 0, 0.77));
+    --margen: clamp(14px, 2.6vw, 52px);
     --fuente: "Bricolage Grotesque", system-ui, "Segoe UI", sans-serif;
   }
+  @media (prefers-color-scheme: dark) { :root:not([data-tema=claro]) { --mezcla: 42%; } }
+  [data-tema=oscuro] { --mezcla: 42%; }
+  [data-tema=claro] { color-scheme: light; }
+  [data-tema=oscuro] { color-scheme: dark; }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  html { scroll-padding-top: 90px; }
-  body { margin: 0; background: var(--mesa); color: var(--tinta); font: 16px/1.5 var(--fuente); }
-  h1, h2, p { margin: 0; }
+  body { margin: 0; min-height: 100vh; background: linear-gradient(var(--fondo-alto), var(--fondo) 700px) fixed; color: var(--tinta); font: 16px/1.5 var(--fuente); }
+  h1, h2, h3, p { margin: 0; }
   button, input, select, textarea { font: inherit; color: inherit; }
   a { color: inherit; }
-  :focus-visible { outline: 3px solid var(--sello); outline-offset: 2px; }
+  :focus-visible { outline: 3px solid #2f6fe0; outline-offset: 2px; }
 
-  .boton { border: 1.5px solid var(--tinta); background: transparent; border-radius: 7px; padding: 8px 16px; font-weight: 600; cursor: pointer; }
-  .boton:hover { background: var(--tinta); color: #fff; }
-  .boton.principal { background: var(--sello); border-color: var(--sello); color: #fff; }
-  .boton.principal:hover { background: var(--sello-osc); border-color: var(--sello-osc); }
-  .boton.peligro { border-color: var(--error); color: var(--error); }
-  .boton.peligro:hover { background: var(--error); color: #fff; }
+  .boton { border: 1.5px solid var(--borde); background: linear-gradient(var(--boton-a), var(--boton-b)); border-radius: 10px; padding: 9px 18px; font-weight: 600; cursor: pointer; box-shadow: 0 2px 0 var(--boton-canto); }
+  .boton:hover { border-color: var(--tinta); }
+  .boton:active { transform: translateY(2px); box-shadow: none; }
+  .boton.principal { background: linear-gradient(#cf2c64, var(--sello)); border-color: var(--sello-osc); color: #fff; box-shadow: 0 3px 0 var(--sello-osc), 0 10px 20px -8px rgba(181, 31, 82, .7); }
+  .boton.principal:hover { background: linear-gradient(#c0265b, #a01a48); }
+  .boton.principal:active { box-shadow: none; }
+  .boton.peligro { border-color: var(--error); color: var(--error); box-shadow: 0 2px 0 var(--boton-canto); }
+  .boton.peligro:hover { background: #a3180f; color: #fff; }
   .boton:disabled { opacity: .55; cursor: wait; }
   .texto { border: 0; background: none; padding: 6px 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
   label, .rotulo { display: block; font-weight: 600; margin-bottom: 4px; }
-  .opcional { font-weight: 400; color: var(--suave); }
-  input:not([type=checkbox]), select, textarea { width: 100%; min-height: 44px; border: 1.5px solid #8ba1a7; border-radius: 7px; background: #fff; padding: 8px 12px; }
+  input:not([type=checkbox]), select:not(.vidrio), textarea { width: 100%; min-height: 46px; border: 1.5px solid var(--borde); border-radius: 10px; background: var(--campo); padding: 8px 13px; box-shadow: inset 0 2px 4px light-dark(rgba(29, 35, 80, .1), rgba(0, 0, 0, 0.17)); }
   textarea { min-height: 88px; resize: vertical; }
   .pin { letter-spacing: .35em; }
   .campo { margin-top: 16px; }
   .pista { color: var(--suave); font-size: 14px; margin-top: 4px; }
   .fallo { color: var(--error); font-weight: 600; margin-top: 14px; }
   .fallo:empty { display: none; }
+  .ficha-inicial { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 13px; color: #fff; font-weight: 700; font-size: 18px;
+    background: linear-gradient(145deg, color-mix(in srgb, var(--c, #1d2350) 72%, #fff), var(--c, #1d2350) 60%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 3px 7px -2px var(--c, #1d2350); }
+
+  /* Paisaje */
+  .paisaje { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
 
   /* Entrada */
-  .entrada { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; }
-  .portada { width: min(440px, 100%); background: var(--hoja); border-radius: 12px; padding: 32px; border-right: 14px solid var(--sello); }
-  .portada h1 { font-size: 34px; line-height: 1.05; font-weight: 750; letter-spacing: -.02em; margin-bottom: 8px; }
-  .portada .boton { width: 100%; margin: 24px 0 12px; min-height: 46px; }
+  .entrada { position: relative; isolation: isolate; min-height: 100vh; display: grid; align-items: center; justify-items: start; padding: 28px clamp(16px, 9vw, 180px); }
+  .portada { width: min(440px, 100%); background: var(--hoja); border-radius: 22px; padding: 34px; box-shadow: 0 30px 70px -16px rgba(15, 15, 50, .75); }
+  .portada h1 { font-size: 38px; line-height: 1; font-weight: 760; letter-spacing: -.025em; margin-bottom: 10px; }
+  .portada .boton { width: 100%; margin: 24px 0 14px; min-height: 50px; }
 
   /* Cabecera */
-  header { max-width: 1120px; margin: 0 auto; padding: 28px 24px 18px; display: flex; align-items: flex-end; gap: 8px 24px; flex-wrap: wrap; }
-  header h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1; font-weight: 750; letter-spacing: -.025em; margin-right: auto; }
-  header nav { display: flex; gap: 20px; flex-wrap: wrap; }
+  header { position: relative; isolation: isolate; overflow: hidden; min-height: 290px; padding: 26px var(--margen) 90px; color: #fff; display: flex; align-items: flex-start; gap: 14px 24px; flex-wrap: wrap; }
+  header > div { margin-right: auto; }
+  header h1 { font-size: clamp(34px, 4.6vw, 64px); line-height: .98; font-weight: 780; letter-spacing: -.03em; text-shadow: 0 2px 18px rgba(20, 16, 60, .55); }
+  header p { margin-top: 10px; font-size: 18px; text-shadow: 0 1px 8px rgba(20, 16, 60, .8); }
+  header nav { display: flex; gap: 8px; flex-wrap: wrap; }
+  .vidrio { display: inline-flex; align-items: center; gap: 9px; min-height: 42px; border: 1px solid rgba(255, 255, 255, .38); background: rgba(24, 24, 70, .62); color: #fff; border-radius: 12px; padding: 6px 15px; font-weight: 600; cursor: pointer; }
+  .vidrio option { background: var(--hoja); color: var(--tinta); }
+  select.vidrio { width: auto; min-height: 42px; box-shadow: none; }
+  .vidrio:hover { background: rgba(24, 24, 70, .92); }
+  .vidrio .ficha-inicial { width: 28px; height: 28px; border-radius: 8px; font-size: 13px; margin-left: -6px; --c: #b51f52; }
 
-  .buscador { position: sticky; top: 0; z-index: 3; background: var(--mesa); }
-  .buscador > div { max-width: 1120px; margin: 0 auto; padding: 10px 24px; display: grid; grid-template-columns: 1fr 230px 230px auto; gap: 10px; }
+  .buscador { position: sticky; top: 10px; z-index: 3; margin: -58px var(--margen) 0; background: var(--hoja); border-radius: 18px; padding: 14px; box-shadow: var(--sombra-alta); }
+  .buscador .linea { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(170px, 260px) minmax(170px, 260px) auto; gap: 10px; }
+  .pestanas { display: flex; gap: 8px; margin-top: 12px; overflow-x: auto; padding: 2px 2px 6px; }
+  .pestanas button { flex: none; border: 0; border-radius: 10px; padding: 7px 15px; font-weight: 600; cursor: pointer; background: color-mix(in srgb, var(--c, #1d2350) 11%, var(--papel)); color: color-mix(in srgb, var(--c, #3d477c) var(--mezcla), var(--realce)); }
+  .pestanas button:hover { background: color-mix(in srgb, var(--c, #1d2350) 20%, var(--papel)); }
+  .pestanas [aria-pressed=true], .pestanas [aria-pressed=true]:hover { background: var(--c, var(--noche)); color: #fff; box-shadow: 0 5px 12px -4px var(--c, #1d2350); }
 
-  /* Agenda */
-  main { max-width: 1120px; margin: 0 auto; padding: 8px 24px 72px; }
-  .resumen { min-height: 34px; color: var(--suave); }
-  .casilla { display: flex; align-items: flex-start; gap: 9px; font-weight: 450; margin: 0; padding: 4px 0; cursor: pointer; line-height: 1.3; }
-  .casilla input { width: 19px; height: 19px; flex: none; margin: 0; accent-color: var(--sello); }
-  .agenda { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 0; align-items: start; }
-  .indice { position: sticky; top: 74px; max-height: calc(100vh - 84px); overflow-y: auto; padding: 4px 22px 16px 0; font-size: 15px; }
-  .indice p { font-weight: 700; margin: 0 0 4px; }
-  .indice ul { list-style: none; margin: 0 0 18px; padding: 0; }
-  .indice a, .indice .sin { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; text-decoration: none; }
-  .indice a { font-weight: 550; }
-  .indice a:hover { color: var(--sello); text-decoration: underline; text-underline-offset: 3px; }
-  .indice .sin { color: var(--suave); }
-  .hojas { background: var(--hoja); border-radius: 12px; border-right: 14px solid var(--sello); min-height: 420px; padding: 26px 30px; }
-  .categoria + .categoria { margin-top: 44px; }
-  .categoria > h2 { font-size: 32px; line-height: 1.05; font-weight: 750; letter-spacing: -.02em; color: var(--sello); }
-  .tipo { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 0 20px; border-bottom: 1.5px solid var(--linea); }
-  .tipo:last-child { border-bottom: 0; }
-  .tipo > h3 { font-size: 16px; line-height: 1.3; font-weight: 650; margin: 0; padding-top: 18px; overflow-wrap: anywhere; }
-  .fila { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 4px 20px; padding: 15px 0; }
-  .fila + .fila { border-top: 1px solid var(--linea); }
-  .fila .nombre { border: 0; background: none; padding: 0; font-size: 20px; line-height: 1.25; font-weight: 650; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
-  .fila .nombre:hover { text-decoration: underline; text-decoration-color: var(--sello); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  /* Casilleros */
+  main { padding: 26px var(--margen) 80px; }
+  .categoria { border-radius: 24px; margin-bottom: 30px; box-shadow: var(--sombra); background: linear-gradient(color-mix(in srgb, var(--c) 20%, var(--papel)), color-mix(in srgb, var(--c) 10%, var(--papel)) 260px); overflow: hidden; }
+  .categoria > h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; padding: 16px 24px; color: #fff; font-size: clamp(24px, 2.4vw, 34px); line-height: 1.1; font-weight: 740; letter-spacing: -.02em;
+    background: linear-gradient(100deg, var(--c), color-mix(in srgb, var(--c) 72%, #1d2350)); box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--c) 70%, #000); }
+  .categoria > h2 span { font-size: 16px; font-weight: 500; letter-spacing: 0; }
+  .casillero { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); gap: 16px; padding: 20px; align-items: start; }
+  .tipo { border-radius: 16px; padding: 12px; background: color-mix(in srgb, var(--c) 13%, var(--papel)); box-shadow: inset 0 3px 9px color-mix(in srgb, var(--c) 34%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--c) 20%, transparent); }
+  .tipo > h3 { font-size: 17px; line-height: 1.3; font-weight: 700; color: color-mix(in srgb, var(--c) var(--mezcla), var(--realce)); padding: 2px 4px 10px; overflow-wrap: anywhere; }
+  .fila { position: relative; display: flex; gap: 13px; background: var(--hoja); border-radius: 13px; padding: 14px; box-shadow: var(--sombra); transition: transform .16s, box-shadow .16s; }
+  .fila + .fila { margin-top: 10px; }
+  .fila:hover { transform: translateY(-3px); box-shadow: var(--sombra-alta); }
+  .fila > div { min-width: 0; flex: 1; }
+  .fila .nombre { border: 0; background: none; padding: 0; font-size: 19px; line-height: 1.2; font-weight: 680; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+  .fila .nombre::after { content: ""; position: absolute; inset: 0; border-radius: 13px; }
+  .fila a { position: relative; z-index: 1; }
   .fila p { overflow-wrap: anywhere; }
   .menor { color: var(--suave); font-size: 15px; }
-  .fila .tel { font-size: 18px; line-height: 1.35; font-weight: 650; text-decoration: none; font-variant-numeric: tabular-nums; }
-  .fila .tel:hover { text-decoration: underline; }
-  .vacio { padding: 72px 32px; max-width: 520px; }
-  .vacio h2 { font-size: 26px; line-height: 1.15; margin-bottom: 8px; }
+  .fila .tel { display: inline-block; margin-top: 6px; font-weight: 680; font-size: 17px; text-decoration: none; font-variant-numeric: tabular-nums; }
+  .fila a:hover { text-decoration: underline; }
+  .libres { padding: 0 24px 22px; }
+  .libres p { font-size: 15px; margin-bottom: 8px; }
+  .libres ul { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+  .libres button { border: 1.5px dashed color-mix(in srgb, var(--c) 60%, var(--papel)); background: color-mix(in srgb, var(--hoja) 65%, transparent); border-radius: 10px; padding: 6px 13px; cursor: pointer; font-weight: 550; color: color-mix(in srgb, var(--c) var(--mezcla), var(--realce)); }
+  .libres button:hover { background: var(--hoja); border-style: solid; box-shadow: var(--sombra); }
+  .libres:first-of-type { padding-top: 20px; }
+  .vacio { background: var(--hoja); border-radius: 24px; box-shadow: var(--sombra); padding: 52px 36px; margin-bottom: 30px; }
+  .vacio h2 { font-size: 30px; line-height: 1.1; margin-bottom: 8px; letter-spacing: -.02em; }
   .vacio .boton { margin-top: 20px; }
 
   /* Ventanas */
-  dialog { border: 0; border-radius: 12px; border-right: 14px solid var(--sello); background: var(--hoja); color: inherit; padding: 28px; width: min(680px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); }
-  dialog::backdrop { background: rgba(23, 59, 69, .6); }
-  dialog h2 { font-size: 28px; line-height: 1.1; letter-spacing: -.015em; overflow-wrap: anywhere; }
+  dialog { border: 0; border-radius: 22px; background: var(--hoja); color: inherit; padding: 0 28px 28px; width: min(720px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); box-shadow: 0 40px 90px -20px rgba(10, 10, 45, .8); }
+  dialog.ancha { width: min(1120px, calc(100vw - 24px)); }
+  dialog::backdrop { background: rgba(24, 24, 70, .62); }
+  dialog[open] { animation: subir .22s ease-out; }
+  @keyframes subir { from { transform: translateY(26px) scale(.985); opacity: 0; } }
+  #titulo-ventana { position: sticky; top: 0; z-index: 2; margin: 0 -28px 22px; padding: 22px 28px; color: #fff; background: linear-gradient(100deg, #1d2350, #7c3069 62%, #c9524f); font-size: 28px; line-height: 1.1; font-weight: 740; letter-spacing: -.015em; overflow-wrap: anywhere; box-shadow: 0 6px 16px -8px light-dark(rgba(29, 35, 80, .8), rgba(0, 0, 0, 0.9)); }
+  dialog h3 { font-size: 21px; line-height: 1.2; margin: 32px 0 0; }
   .doble { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
-  fieldset { border: 0; padding: 0; margin: 16px 0 0; }
-  legend { font-weight: 600; padding: 0; margin-bottom: 4px; }
-  .suelto legend { font-size: 21px; font-weight: 700; }
-  .suelto { margin-top: 30px; }
-  .opciones { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0 18px; }
-  dialog h3 { font-size: 21px; line-height: 1.2; margin: 30px 0 0; }
-  .contacto { background: #eef4f5; border-radius: 8px; padding: 14px 16px; margin-top: 12px; overflow-wrap: anywhere; }
-  .contacto .campo:first-child, .contacto .doble > :nth-child(2) { margin-top: 0; }
+  .ancha .doble { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+  fieldset { --c: #3d5aa8; border: 0; border-radius: 16px; padding: 14px 18px 16px; margin: 14px 0 0; min-width: 0; background: color-mix(in srgb, var(--c) 8%, var(--papel)); box-shadow: inset 0 2px 7px color-mix(in srgb, var(--c) 24%, transparent); }
+  legend { float: left; width: 100%; font-size: 18px; font-weight: 700; padding: 0; margin-bottom: 6px; color: color-mix(in srgb, var(--c) var(--mezcla), var(--realce)); }
+  legend + * { clear: both; }
+  .opciones { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0 18px; }
+  .casilla { display: flex; align-items: flex-start; gap: 9px; font-weight: 450; margin: 0; padding: 5px 0; cursor: pointer; line-height: 1.3; overflow-wrap: anywhere; }
+  .casilla input { width: 19px; height: 19px; flex: none; margin: 0; accent-color: color-mix(in srgb, var(--c) 75%, light-dark(#000000, #ffffff)); }
+  .contacto { background: var(--hundido); border-radius: 16px; padding: 16px 18px; margin-top: 12px; overflow-wrap: anywhere; box-shadow: inset 0 2px 7px light-dark(rgba(29, 35, 80, .16), rgba(0, 0, 0, 0.27)); }
+  .contacto .campo:first-child { margin-top: 0; }
   .notas { white-space: pre-line; }
   .boton.campo { margin-top: 16px; }
-  .botones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+  .botones { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
   .botones .aparte { margin-left: auto; }
-  dl { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 10px 16px; margin: 20px 0 0; }
+  dl { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 10px 16px; margin: 0; }
   dt { color: var(--suave); }
   dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
-  .autoria { border-top: 1px solid var(--linea); margin-top: 20px; padding-top: 12px; }
-  .codigo { font-size: 30px; font-weight: 700; letter-spacing: .08em; user-select: all; }
+  .autoria { border-top: 1px solid var(--linea); margin-top: 22px; padding-top: 12px; }
+  .codigo { font-size: 32px; font-weight: 740; letter-spacing: .08em; user-select: all; }
   .enlinea { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; flex: 1; }
   .enlinea input { flex: 1 1 180px; width: auto; }
   .enlinea .fallo { flex-basis: 100%; order: 1; margin: 0; }
@@ -122,25 +153,24 @@
   .lista li > span { flex: 1 1 200px; }
   .persona { border-top: 1px solid var(--linea); padding: 12px 0; display: flex; flex-wrap: wrap; gap: 2px 18px; align-items: center; }
   .persona > div { flex: 1 1 220px; }
-  #aviso { position: fixed; left: 50%; bottom: 24px; translate: -50% 0; background: var(--tinta); color: #fff; padding: 12px 20px; border-radius: 8px; max-width: calc(100vw - 32px); margin: 0; border: 0; inset-block-start: auto; }
+  .quien { display: flex; align-items: center; gap: 16px; }
+  .quien .ficha-inicial { width: 64px; height: 64px; border-radius: 18px; font-size: 26px; --c: #b51f52; }
+  .quien strong { font-size: 20px; line-height: 1.2; }
+  #aviso { position: fixed; left: 50%; bottom: 24px; translate: -50% 0; background: var(--noche); color: #fff; padding: 13px 22px; border-radius: 12px; max-width: calc(100vw - 32px); margin: 0; border: 0; inset-block-start: auto; box-shadow: var(--sombra-alta); }
 
-  @media (max-width: 860px) { .agenda { grid-template-columns: 1fr; } .indice { display: none; } .tipo { grid-template-columns: 1fr; } .buscador > div { grid-template-columns: 1fr 1fr; } .buscador .ancho { grid-column: 1 / -1; } }
-  @media (max-width: 620px) {
-    .buscador { position: static; }
-    html { scroll-padding-top: 8px; }
-    header { padding: 20px 14px 10px; }
-    header h1 { flex-basis: 100%; }
-    .buscador > div { padding: 10px 14px; }
-    main { padding: 4px 10px 60px; }
-    .hojas { padding: 20px 16px; border-right-width: 8px; }
-    .fila { grid-template-columns: 1fr; padding: 12px 0; }
-    .contacto .doble > :nth-child(2) { margin-top: 16px; }
-    dialog { padding: 22px 18px; border-right-width: 8px; }
+  @media (max-width: 1000px) { .buscador .linea { grid-template-columns: 1fr 1fr; } .buscador .ancho { grid-column: 1 / -1; } }
+  @media (max-width: 700px) {
+    .buscador { position: relative; top: 0; }
+    header { min-height: 320px; }
+    header nav { gap: 6px; } .vidrio { padding: 5px 12px; font-size: 15px; }
+    .casillero { padding: 12px; gap: 12px; } .categoria { border-radius: 18px; } .categoria > h2 { padding: 14px 16px; } .libres { padding: 0 16px 16px; }
+    dialog { padding: 0 18px 22px; } #titulo-ventana { margin: 0 -18px 18px; padding: 18px; font-size: 24px; }
     .doble, dl { grid-template-columns: 1fr; }
     dl { gap: 2px; } dd { margin-bottom: 10px; }
     .portada { padding: 26px 22px; }
   }
-  @media print { header nav, .buscador, .indice { display: none; } .agenda { grid-template-columns: 1fr; } body { background: #fff; } .fila { break-inside: avoid; } }
+  @media (prefers-reduced-motion: reduce) { *, dialog[open] { animation: none !important; transition: none !important; } }
+  @media print { header nav, .buscador, .paisaje, .libres { display: none; } header { color: #000; min-height: 0; padding-bottom: 0; } body { background: #fff; } .fila { break-inside: avoid; box-shadow: none; border: 1px solid #999; } }
 </style>
 </head>
 <body>
@@ -158,8 +188,17 @@ const almacen = {
   leer() { try { return localStorage.getItem('proveedores-sesion'); } catch { return null; } },
   guardar(t) { try { t ? localStorage.setItem('proveedores-sesion', t) : localStorage.removeItem('proveedores-sesion'); } catch {} }
 };
+const TEMAS = { sistema: 'Tema del sistema', claro: 'Tema claro', oscuro: 'Tema oscuro' };
+function ponerTema(t) {
+  if (t === 'claro' || t === 'oscuro') document.documentElement.dataset.tema = t; else delete document.documentElement.dataset.tema;
+  try { localStorage.setItem('proveedores-tema', t); } catch {}
+}
+const temaGuardado = () => { try { const t = localStorage.getItem('proveedores-tema'); return t in TEMAS ? t : 'sistema'; } catch { return 'sistema'; } };
+ponerTema(temaGuardado());
 let token = almacen.leer(), usuario = null, proveedores = [], categorias = [], centros = [];
-const filtros = { texto: '', tipo: '', centro: '' };
+const filtros = { texto: '', categoria: '', tipo: '', centro: '' };
+const COLORES = ['#14688c', '#a34f00', '#b51f52', '#5646ad', '#27703a', '#883a8c', '#74590a'];
+const color = i => `--c: ${COLORES[i % COLORES.length]}`;
 
 /* ---------- Utilidades ---------- */
 // Crea elementos siempre con texto plano: nada de lo que escriba el personal se interpreta como HTML.
@@ -175,6 +214,32 @@ function h(etiqueta, props = {}, ...hijos) {
   return e;
 }
 const plano = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const iniciales = n => n.split(' ').filter(x => /[\p{L}\d]/u.test(x) && !/^(de|del|la|las|el|los|y|e)$/.test(x)).slice(0, 2).map(x => x.match(/[\p{L}\d]/u)[0]).join('').toUpperCase() || '?';
+const inicial = n => h('span', { class: 'ficha-inicial', 'aria-hidden': 'true' }, iniciales(n));
+
+// La costa al anochecer: el Montgó, el mar y los hoteles con las luces encendidas
+function paisaje() {
+  const edificios = [[610, 92, 120, '#3d2b63'], [690, 64, 168, '#4b3170'], [880, 120, 96, '#432d69'], [985, 78, 190, '#55377a'], [1055, 110, 138, '#3d2b63'], [1210, 84, 210, '#4b3170'], [1284, 130, 118, '#55377a'], [1440, 96, 164, '#432d69'], [1530, 90, 104, '#3d2b63']];
+  const casas = edificios.map(([x, w, alto, tono], n) => {
+    const v = [];
+    for (let i = 0; i * 18 + 24 < w; i++) for (let j = 0; j * 22 + 26 < alto; j++)
+      v.push(`<rect x="${x + 12 + i * 18}" y="${340 - alto + 13 + j * 22}" width="9" height="12" rx="1.5" fill="${(i * 7 + j * 5 + n * 3) % 4 < 2 ? '#ffd68a' : '#2b2050'}"/>`);
+    return `<rect x="${x}" y="${340 - alto}" width="${w}" height="${alto}" rx="4" fill="${tono}"/>` + v.join('');
+  }).join('');
+  const palmera = (x, y, e) => `<g transform="translate(${x} ${y}) scale(${e})" stroke="#1c1840" fill="none" stroke-linecap="round"><path d="M0 0C4-30 2-60 9-92" stroke-width="6"/><path d="M9-92C-8-112-28-106-38-86M9-92C2-118-14-126-32-120M9-92C16-120 34-126 48-116M9-92C28-110 48-102 54-82M9-92C24-98 38-84 38-66M9-92C-4-98-18-84-18-68" stroke-width="7"/></g>`;
+  const t = document.createElement('template');
+  t.innerHTML = `<svg class="paisaje" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs><linearGradient id="cielo" x2="0" y2="1"><stop stop-color="#1d2350"/><stop offset=".42" stop-color="#6b2f6e"/><stop offset=".68" stop-color="#d0545a"/><stop offset=".84" stop-color="#ffb36b"/></linearGradient>
+    <linearGradient id="mar" x2="0" y2="1"><stop stop-color="#7a4a78"/><stop offset="1" stop-color="#1d2350"/></linearGradient>
+    <radialGradient id="sol"><stop stop-color="#fff0c0"/><stop offset=".28" stop-color="#ffd58a"/><stop offset="1" stop-color="#ffb36b" stop-opacity="0"/></radialGradient></defs>
+    <path fill="#1d2350" d="M0-1200h1600V1H0z"/><path fill="url(#cielo)" d="M0 0h1600v345H0z"/><circle cx="560" cy="300" r="170" fill="url(#sol)"/><circle cx="560" cy="300" r="34" fill="#fff0c0"/>
+    <path fill="#8a3f73" d="M0 340V262C60 250 96 214 150 196c50-18 78-8 128-22 40-10 62-4 96 18 40 26 66 70 128 96 60 26 120 34 200 52z"/>
+    <path fill="#5f3069" d="M0 340v-38c80-22 130-44 210-38 90 6 150 50 260 76zM820 340c90-34 170-66 280-70 130-4 260-52 500-30v100z"/>
+    ${casas}
+    <path fill="url(#mar)" d="M0 338h1600v82H0z"/><g stroke="#ffcf8f" stroke-width="3" stroke-linecap="round" opacity=".75"><path d="M500 350h120M528 361h64M480 374h70M572 374h84M520 389h60M450 404h90M590 406h70"/></g>
+    <path fill="#1c1840" d="M700 420c40-46 130-72 260-74 220-4 420-10 640-8v82z"/>${palmera(860, 352, .82)}${palmera(1180, 350, 1)}${palmera(1410, 346, .86)}</svg>`;
+  return t.content.firstElementChild;
+}
 const fecha = f => new Date(f).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
 const enlaceWeb = w => {
   try {
@@ -234,6 +299,7 @@ function campo(texto, control, { opcional, pista } = {}) {
 const campoPin = (name, autocomplete) => h('input', { name, class: 'pin', type: 'password', inputmode: 'numeric', pattern: '[0-9]{4}', maxlength: 4, required: true, autocomplete, title: '4 cifras' });
 
 function abrir(...contenido) {
+  ventana.classList.toggle('ancha', contenido.some(x => x?.dataset?.ancha));
   ventana.replaceChildren(...contenido.flat().filter(Boolean));
   if (!ventana.open) ventana.showModal();
   ventana.scrollTop = 0;
@@ -263,7 +329,7 @@ function pantallaEntrar() {
     campo('Nombre y apellido', h('input', { name: 'nombre', required: true, autocomplete: 'username', maxlength: 60 })),
     campo('PIN', campoPin('pin', 'current-password')),
     h('button', { type: 'submit', class: 'boton principal' }, 'Entrar'));
-  app.replaceChildren(h('div', { class: 'entrada' }, h('div', { class: 'portada' },
+  app.replaceChildren(h('div', { class: 'entrada' }, paisaje(), h('div', { class: 'portada' },
     h('h1', {}, 'Registro de proveedores'), h('p', {}, 'Los proveedores de la cadena y sus contactos.'), f,
     h('button', { type: 'button', class: 'texto', onclick: pantallaRegistro }, 'Es mi primera vez: crear cuenta'))));
 }
@@ -279,7 +345,7 @@ function pantallaRegistro() {
     campo('Puesto', h('input', { name: 'puesto', required: true, minlength: 2, maxlength: 60, autocomplete: 'organization-title' })),
     h('div', { class: 'doble' }, campo('PIN de 4 cifras', campoPin('pin', 'new-password')), campo('Repite el PIN', campoPin('pin2', 'new-password'))),
     h('button', { type: 'submit', class: 'boton principal' }, 'Crear cuenta'));
-  app.replaceChildren(h('div', { class: 'entrada' }, h('div', { class: 'portada' }, h('h1', {}, 'Crear cuenta'), f,
+  app.replaceChildren(h('div', { class: 'entrada' }, paisaje(), h('div', { class: 'portada' }, h('h1', {}, 'Crear cuenta'), f,
     h('button', { type: 'button', class: 'texto', onclick: pantallaEntrar }, 'Ya tengo cuenta: entrar'))));
 }
 
@@ -287,8 +353,15 @@ function pantallaRegistro() {
 async function cargar() {
   ({ proveedores, categorias, centros } = await conSesion('abrir_registro'));
   proveedores.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base', numeric: true }));
-  if (!document.getElementById('hojas')) pantallaPrincipal();
+  if (!categorias.some(c => c.id === filtros.categoria)) filtros.categoria = '';
+  if (!categorias.some(c => c.tipos.some(t => t.id === +filtros.tipo))) filtros.tipo = '';
+  pantallaPrincipal();
   pintar();
+}
+function selectorTema() {
+  const s = h('select', { class: 'vidrio', 'aria-label': 'Tema', onchange: e => ponerTema(e.target.value) }, Object.entries(TEMAS).map(([k, v]) => h('option', { value: k }, v)));
+  s.value = temaGuardado();
+  return s;
 }
 function pantallaPrincipal() {
   const cambiar = (clave, valor) => { filtros[clave] = valor; pintar(); };
@@ -299,19 +372,21 @@ function pantallaPrincipal() {
   };
   const opcion = x => h('option', { value: x.id }, x.nombre);
   app.replaceChildren(
-    h('header', {}, h('h1', {}, 'Registro de proveedores'),
+    h('header', {}, paisaje(), h('div', {}, h('h1', {}, 'Registro de proveedores'), h('p', { id: 'cuenta', role: 'status' })),
       h('nav', { 'aria-label': 'Opciones' },
-        h('button', { type: 'button', class: 'texto', onclick: descargar }, 'Descargar para Excel'),
-        usuario.es_admin && h('button', { type: 'button', class: 'texto', onclick: e => accion(e.currentTarget, null, verEquipo) }, 'Equipo'),
-        usuario.es_admin && h('button', { type: 'button', class: 'texto', onclick: verListas }, 'Tipos y centros'),
-        h('button', { type: 'button', class: 'texto', onclick: verCuenta }, usuario.nombre))),
-    h('div', { class: 'buscador' }, h('div', {},
+        h('button', { type: 'button', class: 'vidrio', onclick: descargar }, 'Descargar para Excel'),
+        usuario.es_admin && h('button', { type: 'button', class: 'vidrio', onclick: e => accion(e.currentTarget, null, verEquipo) }, 'Equipo'),
+        usuario.es_admin && h('button', { type: 'button', class: 'vidrio', onclick: verListas }, 'Tipos y centros'),
+        selectorTema(),
+        h('button', { type: 'button', class: 'vidrio', onclick: verPerfil, 'aria-label': 'Mi perfil' }, inicial(usuario.nombre), usuario.nombre))),
+    h('div', { class: 'buscador' }, h('div', { class: 'linea' },
       h('input', { type: 'search', class: 'ancho', 'aria-label': 'Buscar', placeholder: 'Busca un proveedor o contacto', value: filtros.texto, oninput: e => cambiar('texto', e.target.value) }),
-      elegir('Qué ofrece', 'tipo', 'Todo lo que ofrecen', ...categorias.map(c => h('optgroup', { label: c.nombre }, c.tipos.map(opcion)))),
+      elegir('Qué ofrece', 'tipo', 'Todos los tipos', ...categorias.map(c => h('optgroup', { label: c.nombre }, c.tipos.map(opcion)))),
       elegir('Centro', 'centro', 'Todos los centros', ...centros.map(opcion)),
-      h('button', { type: 'button', class: 'boton principal ancho', onclick: () => editar() }, 'Añadir proveedor'))),
-    h('main', {}, h('p', { id: 'cuenta', class: 'resumen', role: 'status' }),
-      h('div', { class: 'agenda' }, h('nav', { class: 'indice', id: 'indice', 'aria-label': 'Categorías y tipos' }), h('div', { class: 'hojas', id: 'hojas' }))));
+      h('button', { type: 'button', class: 'boton principal ancho', onclick: () => editar() }, 'Añadir proveedor')),
+      h('div', { class: 'pestanas', role: 'group', 'aria-label': 'Categorías' }, [{ id: '', nombre: 'Todas' }, ...categorias].map((c, i) =>
+        h('button', { type: 'button', 'data-categoria': c.id, style: i ? color(i - 1) : null, onclick: () => cambiar('categoria', c.id) }, c.nombre)))),
+    h('main', { id: 'hojas' }));
 }
 const deLista = (lista, ids) => lista.filter(x => ids.includes(x.id)).map(x => x.nombre);
 const donde = p => p.centros.length === centros.length ? 'Todos los centros' : deLista(centros, p.centros).join(', ');
@@ -333,24 +408,28 @@ function filtrados() {
 function pintar() {
   const lista = filtrados(), hojas = document.getElementById('hojas');
   document.getElementById('cuenta').textContent = lista.length === 1 ? '1 proveedor' : `${lista.length} proveedores`;
-  const grupos = categorias.map(c => ({ ...c, tipos: c.tipos.filter(t => !filtros.tipo || t.id === +filtros.tipo).map(t => ({ ...t, lista: lista.filter(p => p.tipos.includes(t.id)) })) }));
-  if (!lista.length) {
-    hojas.replaceChildren(proveedores.length
-      ? h('div', { class: 'vacio' }, h('h2', {}, 'Ningún proveedor coincide'), h('p', {}, 'Prueba con otra palabra o quita los filtros. Si no está, añádelo.'))
-      : h('div', { class: 'vacio' }, h('h2', {}, 'Todavía no hay proveedores'), h('p', {}, 'Apunta el primero. Con el nombre, lo que ofrece y el centro basta; el resto se puede completar después.'),
-        h('button', { type: 'button', class: 'boton principal', onclick: () => editar() }, 'Añadir proveedor')));
-  } else {
-    hojas.replaceChildren(...grupos.filter(c => c.tipos.some(t => t.lista.length)).map(c => h('section', { class: 'categoria' }, h('h2', {}, c.nombre),
-      c.tipos.filter(t => t.lista.length).map(t => h('section', { class: 'tipo', id: 'tipo-' + t.id }, h('h3', {}, t.nombre), h('div', {}, t.lista.map(fila)))))));
-  }
-  document.getElementById('indice').replaceChildren(...grupos.filter(c => c.tipos.length).map(c => h('div', {}, h('p', {}, c.nombre), h('ul', {}, c.tipos.map(t =>
-    h('li', {}, t.lista.length ? h('a', { href: '#tipo-' + t.id }, t.nombre, h('span', {}, String(t.lista.length))) : h('span', { class: 'sin' }, t.nombre)))))));
+  document.querySelectorAll('.pestanas button').forEach(b => b.setAttribute('aria-pressed', b.dataset.categoria === String(filtros.categoria)));
+  const buscando = filtros.texto.trim() || filtros.tipo || filtros.centro;
+  const grupos = categorias.map((c, i) => ({ ...c, estilo: color(i), tipos: c.tipos.filter(t => !filtros.tipo || t.id === +filtros.tipo).map(t => ({ ...t, lista: lista.filter(p => p.tipos.includes(t.id)) })) }))
+    .filter(c => !filtros.categoria || c.id === filtros.categoria).filter(c => !buscando || c.tipos.some(t => t.lista.length));
+  hojas.replaceChildren(...[
+    !proveedores.length && h('div', { class: 'vacio' }, h('h2', {}, 'Todavía no hay proveedores'), h('p', {}, 'Apunta el primero. Con el nombre, lo que ofrece y el centro basta; el resto se puede completar después.'),
+      h('button', { type: 'button', class: 'boton principal', onclick: () => editar() }, 'Añadir proveedor')),
+    proveedores.length > 0 && !grupos.length && h('div', { class: 'vacio' }, h('h2', {}, 'Ningún proveedor coincide'), h('p', {}, 'Prueba con otra palabra o quita los filtros. Si no está, añádelo.')),
+    ...(proveedores.length || !buscando ? grupos : []).map(c => {
+      const llenos = c.tipos.filter(t => t.lista.length), libres = buscando ? [] : c.tipos.filter(t => !t.lista.length);
+      const cuantos = new Set(llenos.flatMap(t => t.lista.map(p => p.id))).size;
+      return h('section', { class: 'categoria', style: c.estilo }, h('h2', {}, c.nombre, cuantos > 0 && h('span', {}, cuantos === 1 ? '1 proveedor' : `${cuantos} proveedores`)),
+        llenos.length > 0 && h('div', { class: 'casillero' }, llenos.map(t => h('section', { class: 'tipo' }, h('h3', {}, t.nombre), t.lista.map(fila)))),
+        libres.length > 0 && h('div', { class: 'libres' }, h('p', {}, 'Sin proveedores todavía. Pulsa uno para apuntarlo:'), h('ul', {}, libres.map(t =>
+          h('li', {}, h('button', { type: 'button', 'aria-label': 'Añadir proveedor de ' + t.nombre, onclick: () => editar(null, [t.id]) }, t.nombre))))));
+    })].filter(Boolean));
 }
 function fila(p) {
   const k = p.contactos[0], tel = p.telefono || k?.telefono, mail = p.email || k?.email;
-  return h('article', { class: 'fila' },
-    h('div', {}, h('button', { type: 'button', class: 'nombre', onclick: () => ver(p) }, p.nombre), h('p', { class: 'menor' }, dondeCorto(p))),
-    h('div', {}, tel && telefono(tel, 'tel'), mail && h('p', { class: 'menor' }, h('a', { href: 'mailto:' + mail }, mail)),
+  return h('article', { class: 'fila' }, inicial(p.nombre),
+    h('div', {}, h('button', { type: 'button', class: 'nombre', onclick: () => ver(p) }, p.nombre), h('p', { class: 'menor' }, dondeCorto(p)),
+      tel && telefono(tel, 'tel'), mail && h('p', { class: 'menor' }, h('a', { href: 'mailto:' + mail }, mail)),
       k && h('p', { class: 'menor' }, k.nombre + (k.que_hace ? `, ${k.que_hace}` : '') + (p.contactos.length > 1 ? ` y ${p.contactos.length - 1} más` : ''))));
 }
 
@@ -381,11 +460,40 @@ function confirmar(titulo, texto, boton, tarea, volver) {
       h('button', { type: 'button', class: 'boton', onclick: volver }, 'Cancelar')));
 }
 let sucio = false;
-function editar(p) {
-  const v = p || { tipos: [], centros: [], contactos: [], pais: 'España' };
+function editar(p, tipos = []) {
+  const v = p || { tipos, centros: [], contactos: [], pais: 'España' };
   const entrada = (name, max, extra = {}, origen = v) => h('input', { name, maxlength: max, value: origen[name] || '', autocomplete: 'off', ...extra });
   const casillas = (name, lista, marcadas) => h('div', { class: 'opciones' }, lista.map(x =>
     h('label', { class: 'casilla' }, h('input', { type: 'checkbox', name, value: x.id, checked: marcadas.includes(x.id) }), x.nombre)));
+  // Botón que se abre en una línea para escribir. No es un formulario propio porque ya está dentro de uno.
+  const anadidor = (texto, rotulos, tarea) => {
+    const fallo = h('p', { class: 'fallo', role: 'alert' });
+    const campos = rotulos.map(t => h('input', { 'aria-label': t, placeholder: t, maxlength: 60, autocomplete: 'off', onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); poner.click(); } } }));
+    const poner = h('button', { type: 'button', class: 'boton', onclick: () => accion(poner, fallo, async () => {
+      if (campos.some(c => c.value.trim().length < 2)) throw new Error('Escribe al menos 2 letras.');
+      await tarea(...campos.map(c => c.value.trim()));
+      campos.forEach(c => { c.value = ''; }); caja.hidden = true; abre.hidden = false; abre.focus(); sucio = true;
+    }) }, 'Añadir');
+    const caja = h('div', { class: 'enlinea', hidden: true }, campos, poner, fallo);
+    const abre = h('button', { type: 'button', class: 'texto', onclick: () => { caja.hidden = false; abre.hidden = true; campos[0].focus(); } }, texto);
+    return h('div', {}, abre, caja);
+  };
+  const releerListas = async () => { ({ categorias } = await conSesion('abrir_registro')); };
+  const grupoTipos = (c, i) => {
+    const caja = casillas('tipos', c.tipos, v.tipos);
+    return h('fieldset', { style: color(i) }, h('legend', {}, c.nombre), caja, anadidor('Añadir otro tipo', [`Tipo nuevo en ${c.nombre}`], async nombre => {
+      const id = await conSesion('crear_tipo', { p_categoria_id: c.id, p_nombre: nombre });
+      caja.append(...casillas('tipos', [{ id, nombre }], [id]).children);
+      await releerListas();
+    }));
+  };
+  const nuevaCategoria = anadidor('Añadir otra categoría', ['Categoría nueva', 'Su primer tipo'], async (nombre, tipo) => {
+    const id = await conSesion('crear_categoria', { p_nombre: nombre, p_tipo: tipo });
+    await releerListas();
+    const i = categorias.findIndex(c => c.id === id), grupo = grupoTipos(categorias[i], i);
+    grupo.querySelector('input[type=checkbox]').checked = true;
+    nuevaCategoria.before(grupo);
+  });
   const contactos = h('div', {});
   const ponerContacto = (k = {}) => {
     const caja = h('div', { class: 'contacto', role: 'group', 'aria-label': 'Contacto' },
@@ -399,7 +507,7 @@ function editar(p) {
   const nuevo = h('button', { type: 'button', class: 'boton campo', onclick: () => { ponerContacto().querySelector('input').focus(); sucio = true; } }, 'Añadir contacto');
   v.contactos.forEach(ponerContacto);
   sucio = false;
-  const f = formulario({ oninput: () => { sucio = true; } }, async (_, form) => {
+  const f = formulario({ 'data-ancha': '1', oninput: () => { sucio = true; } }, async (_, form) => {
     const marcadas = name => [...form.querySelectorAll(`[name=${name}]:checked`)].map(x => +x.value);
     const leer = (raiz, nombres) => Object.fromEntries(nombres.map(n => [n, raiz.querySelector(`[name=${n}]`).value.trim()]));
     const datos = { ...leer(general, ['nombre', 'web', 'telefono', 'email', 'razon_social', 'cif', 'direccion', 'cp', 'ciudad', 'provincia', 'pais']),
@@ -419,8 +527,8 @@ function editar(p) {
     campo('Dirección', entrada('direccion', 200)),
     h('div', { class: 'doble' }, campo('C.P.', entrada('cp', 12)), campo('Ciudad', entrada('ciudad', 80)), campo('Provincia', entrada('provincia', 80)), campo('País', entrada('pais', 60))));
   f.prepend(general,
-    h('h3', {}, 'Qué ofrece'), h('p', { class: 'pista' }, 'Marca todo lo que corresponda.'),
-    ...categorias.map(c => h('fieldset', {}, h('legend', {}, c.nombre), casillas('tipos', c.tipos, v.tipos))),
+    h('h3', {}, 'Qué ofrece'), h('p', { class: 'pista' }, 'Marca todo lo que corresponda. Si falta algo, añádelo a la lista.'),
+    ...categorias.map(grupoTipos), nuevaCategoria,
     h('fieldset', { class: 'suelto' }, h('legend', {}, 'En qué centros'),
       h('button', { type: 'button', class: 'texto', onclick: e => {
         const todas = [...e.currentTarget.parentElement.querySelectorAll('input')], poner = !todas.every(x => x.checked);
@@ -435,17 +543,26 @@ ventana.addEventListener('cancel', e => { if (sucio) { e.preventDefault(); avisa
 ventana.addEventListener('close', () => { sucio = false; });
 
 /* ---------- Cuenta y equipo ---------- */
-function verCuenta() {
-  const f = formulario({}, async d => {
+function verPerfil() {
+  const datos = formulario({}, async d => {
+    usuario = await conSesion('editar_perfil', { p_nombre: d.nombre, p_puesto: d.puesto });
+    cerrar(); await cargar(); avisar('Perfil guardado');
+  },
+    h('div', { class: 'doble' }, campo('Nombre y apellido', h('input', { name: 'nombre', value: usuario.nombre, required: true, minlength: 3, maxlength: 60, autocomplete: 'name' }), { pista: 'Es también el nombre con el que entras.' }),
+      campo('Puesto', h('input', { name: 'puesto', value: usuario.puesto, required: true, minlength: 2, maxlength: 60, autocomplete: 'organization-title' }))),
+    h('div', { class: 'botones' }, h('button', { type: 'submit', class: 'boton principal' }, 'Guardar perfil')));
+  const pin = formulario({}, async d => {
     if (d.pin !== d.pin2) throw new Error('Los dos PIN no coinciden.');
     await conSesion('cambiar_pin', { p_pin: d.pin });
     cerrar(); avisar('PIN cambiado');
   },
     h('input', { type: 'text', autocomplete: 'username', value: usuario.nombre, hidden: true }),
     h('div', { class: 'doble' }, campo('PIN nuevo de 4 cifras', campoPin('pin', 'new-password')), campo('Repite el PIN', campoPin('pin2', 'new-password'))),
-    h('div', { class: 'botones' }, h('button', { type: 'submit', class: 'boton principal' }, 'Cambiar PIN'), botonCerrar(),
+    h('div', { class: 'botones' }, h('button', { type: 'submit', class: 'boton' }, 'Cambiar PIN')));
+  abrir(tituloVentana('Mi perfil'), h('div', { class: 'quien' }, inicial(usuario.nombre), h('div', {}, h('strong', {}, usuario.nombre), h('p', { class: 'menor' }, usuario.puesto + (usuario.es_admin ? '. Administrador' : '')))),
+    datos, h('h3', {}, 'Cambiar el PIN'), pin,
+    h('div', { class: 'botones autoria' }, botonCerrar(),
       h('button', { type: 'button', class: 'boton aparte', onclick: async () => { const t = token; cerrarSesion(); try { await llamar('salir', { p_token: t }); } catch {} } }, 'Cerrar sesión')));
-  abrir(tituloVentana(usuario.nombre), h('p', { class: 'menor' }, usuario.puesto), f);
 }
 async function verEquipo() {
   const d = await conSesion('admin_panel');
@@ -455,7 +572,7 @@ async function verEquipo() {
     u.id !== usuario.id && [
       h('button', { type: 'button', class: 'texto', onclick: () => confirmar('Poner un PIN nuevo a ' + u.nombre, 'El PIN actual dejará de funcionar y verás uno provisional para dárselo.', 'Crear PIN provisional', async () => {
         const pin = await conSesion('admin_restablecer_pin', { p_usuario_id: u.id });
-        abrir(tituloVentana('PIN provisional de ' + u.nombre), h('p', { class: 'campo codigo' }, pin), h('p', {}, 'Dáselo a esa persona y dile que lo cambie al entrar, pulsando su nombre. No se volverá a mostrar.'), h('div', { class: 'botones' }, botonCerrar()));
+        abrir(tituloVentana('PIN provisional de ' + u.nombre), h('p', { class: 'campo codigo' }, pin), h('p', {}, 'Dáselo a esa persona y dile que lo cambie al entrar, en su perfil. No se volverá a mostrar.'), h('div', { class: 'botones' }, botonCerrar()));
       }, volver) }, 'PIN nuevo'),
       h('button', { type: 'button', class: 'texto', onclick: e => accion(e.currentTarget, null, async () => { await conSesion('admin_cambiar_rol', { p_usuario_id: u.id, p_es_admin: !u.es_admin }); await verEquipo(); }) }, u.es_admin ? 'Quitar administrador' : 'Hacer administrador'),
       h('button', { type: 'button', class: 'texto', onclick: () => confirmar('Eliminar la cuenta de ' + u.nombre, 'No podrá volver a entrar. Los proveedores que apuntó se conservan.', 'Eliminar cuenta',
@@ -483,12 +600,15 @@ function verListas() {
         h('button', { type: 'button', class: 'texto', 'aria-label': 'Quitar ' + o.nombre, onclick: e => accion(e.currentTarget, null, async () => { await conSesion('admin_quitar_opcion', { p_categoria_id: categoria, p_id: o.id }); await refrescar('Quitado de la lista'); }) }, 'Quitar'));
       return li;
     };
-    return h('details', {}, h('summary', {}, `${titulo} (${opciones.length})`), h('ul', { class: 'lista' }, opciones.map(linea)),
+    const cambiarCategoria = categoria !== null && h('div', {}, formulario({ class: 'enlinea' }, async d => { await conSesion('admin_renombrar_categoria', { p_id: categoria, p_nombre: d.nombre }); await refrescar('Nombre cambiado'); },
+      h('input', { name: 'nombre', 'aria-label': 'Nombre de la categoría ' + titulo, value: titulo, required: true, minlength: 2, maxlength: 60, autocomplete: 'off' }), h('button', { type: 'submit', class: 'boton' }, 'Cambiar nombre de la categoría')),
+      h('button', { type: 'button', class: 'texto', onclick: e => accion(e.currentTarget, null, async () => { await conSesion('admin_quitar_categoria', { p_id: categoria }); await refrescar('Categoría quitada'); }) }, 'Quitar la categoría entera'));
+    return h('details', {}, h('summary', {}, `${titulo} (${opciones.length})`), cambiarCategoria, h('ul', { class: 'lista' }, opciones.map(linea)),
       formulario({ class: 'enlinea' }, async d => { await guardar(null, d.nombre); await refrescar('Añadido a la lista'); },
         h('input', { name: 'nombre', 'aria-label': 'Añadir a ' + titulo, placeholder: 'Nombre nuevo', required: true, minlength: 2, maxlength: 60, autocomplete: 'off' }), h('button', { type: 'submit', class: 'boton' }, 'Añadir')));
   };
   const abiertas = [...ventana.querySelectorAll('details')].map(d => d.open);
-  abrir(tituloVentana('Tipos y centros'), h('p', { class: 'pista' }, 'Son las opciones que se marcan al apuntar un proveedor. Solo se pueden quitar las que no usa ninguno.'),
+  abrir(tituloVentana('Tipos y centros'), h('p', { class: 'pista' }, 'Todo el personal puede añadir tipos y categorías; aquí les cambias el nombre o los quitas. Solo se pueden quitar los que no usa ningún proveedor.'),
     categorias.map(c => lista(c.nombre, c.id, c.tipos)), lista('Centros', null, centros), h('div', { class: 'botones' }, botonCerrar()));
   ventana.querySelectorAll('details').forEach((d, i) => { d.open = !!abiertas[i]; });
 }
@@ -510,11 +630,11 @@ function descargar() {
 /* ---------- Inicio ---------- */
 async function iniciar() {
   if (!token) return pantallaEntrar();
-  app.replaceChildren(h('div', { class: 'entrada' }, h('p', { role: 'status' }, 'Abriendo el registro')));
+  app.replaceChildren(h('div', { class: 'entrada' }, paisaje(), h('div', { class: 'portada' }, h('p', { role: 'status' }, 'Abriendo el registro'))));
   try { usuario = await conSesion('yo'); await cargar(); }
   catch (e) {
     if (!token) return;
-    app.replaceChildren(h('div', { class: 'entrada' }, h('div', { class: 'portada' }, h('h1', {}, 'No se ha podido abrir el registro'), h('p', {}, e.message),
+    app.replaceChildren(h('div', { class: 'entrada' }, paisaje(), h('div', { class: 'portada' }, h('h1', {}, 'No se ha podido abrir el registro'), h('p', {}, e.message),
       h('button', { type: 'button', class: 'boton principal', onclick: iniciar }, 'Volver a intentarlo'))));
   }
 }
