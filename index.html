@@ -85,6 +85,9 @@
   .pestanas button:hover { background: color-mix(in srgb, var(--c, #1d2350) 20%, var(--papel)); }
   .pestanas [aria-pressed=true], .pestanas [aria-pressed=true]:hover { background: var(--c, var(--noche)); color: #fff; box-shadow: 0 5px 12px -4px var(--c, #1d2350); }
 
+  .campana svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .cuantos { background: #ffd68a; color: #1d2350; border-radius: 99px; min-width: 24px; padding: 0 7px; font-size: 14px; line-height: 24px; font-weight: 750; text-align: center; margin-right: -5px; }
+
   /* Casilleros */
   main { padding: 26px var(--margen) 80px; }
   .categoria { border-radius: 24px; margin-bottom: 30px; box-shadow: var(--sombra); background: linear-gradient(color-mix(in srgb, var(--c) 20%, var(--papel)), color-mix(in srgb, var(--c) 10%, var(--papel)) 260px); overflow: hidden; }
@@ -156,6 +159,21 @@
   .quien { display: flex; align-items: center; gap: 16px; }
   .quien .ficha-inicial { width: 64px; height: 64px; border-radius: 18px; font-size: 26px; --c: #b51f52; }
   .quien strong { font-size: 20px; line-height: 1.2; }
+  .avisos { list-style: none; margin: 0; padding: 0; }
+  .avisos li { display: flex; gap: 14px; padding: 13px 12px; border-radius: 14px; }
+  .avisos li + li { margin-top: 4px; }
+  .avisos .pendiente { background: light-dark(#fff3d6, #453a2c); box-shadow: inset 4px 0 0 light-dark(#e09a1a, #ffc35c); }
+  .avisos li > div { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+  .avisos .texto { padding: 0; font-weight: 650; text-align: left; }
+  .avisos .ficha-inicial { --c: #3d5aa8; width: 40px; height: 40px; font-size: 15px; }
+
+  #guia { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; padding: 0; border-radius: 0; background: none; box-shadow: none; overflow: hidden; animation: none; }
+  #guia::backdrop { background: none; }
+  .foco { position: absolute; border-radius: 16px; box-shadow: 0 0 0 4px #ffd68a, 0 0 0 200vmax rgba(18, 16, 52, .74); transition: all .3s ease; pointer-events: none; }
+  .globo { position: absolute; width: min(400px, calc(100vw - 24px)); background: var(--hoja); border-radius: 20px; padding: 22px 24px; box-shadow: 0 30px 70px -16px rgba(10, 10, 45, .9); }
+  .globo h2 { font-size: 24px; line-height: 1.15; letter-spacing: -.015em; margin-bottom: 8px; }
+  .globo .botones { margin-top: 18px; align-items: center; }
+
   #aviso { position: fixed; left: 50%; bottom: 24px; translate: -50% 0; background: var(--noche); color: #fff; padding: 13px 22px; border-radius: 12px; max-width: calc(100vw - 32px); margin: 0; border: 0; inset-block-start: auto; box-shadow: var(--sombra-alta); }
 
   @media (max-width: 1000px) { .buscador .linea { grid-template-columns: 1fr 1fr; } .buscador .ancho { grid-column: 1 / -1; } }
@@ -176,6 +194,7 @@
 <body>
 <div id="app"></div>
 <dialog id="ventana" aria-labelledby="titulo-ventana"></dialog>
+<dialog id="guia" aria-labelledby="titulo-guia"></dialog>
 <div id="aviso" role="status" popover="manual"></div>
 <noscript>Activa JavaScript para usar el registro de proveedores.</noscript>
 <script>
@@ -183,7 +202,7 @@
 const SUPABASE_URL = 'https://rvitthizxryqhxnvodvz.supabase.co';
 const SUPABASE_CLAVE = 'sb_publishable_6ckg_2jVdG_MxAPLEtWl5g_UuwILngb'; // clave pública: por sí sola no da acceso a ningún dato
 
-const app = document.getElementById('app'), ventana = document.getElementById('ventana'), aviso = document.getElementById('aviso');
+const app = document.getElementById('app'), ventana = document.getElementById('ventana'), aviso = document.getElementById('aviso'), guia = document.getElementById('guia');
 const almacen = {
   leer() { try { return localStorage.getItem('proveedores-sesion'); } catch { return null; } },
   guardar(t) { try { t ? localStorage.setItem('proveedores-sesion', t) : localStorage.removeItem('proveedores-sesion'); } catch {} }
@@ -311,11 +330,13 @@ const tituloVentana = t => h('h2', { id: 'titulo-ventana' }, t);
 /* ---------- Entrar ---------- */
 function guardarSesion(r) {
   token = r.token; usuario = r.usuario; almacen.guardar(token);
-  return cargar();
+  return empezar();
 }
 function cerrarSesion(mensaje) {
   token = null; usuario = null; proveedores = []; almacen.guardar(null);
   if (ventana.open) cerrar();
+  if (guia.open) guia.close();
+  avisos = { pendientes: 0, avisos: [] }; ultimoAviso = null; pintarCampana();
   ventana.replaceChildren();
   pantallaEntrar();
   if (mensaje) avisar(mensaje);
@@ -351,12 +372,16 @@ function pantallaRegistro() {
 
 /* ---------- Pantalla principal ---------- */
 async function cargar() {
-  ({ proveedores, categorias, centros } = await conSesion('abrir_registro'));
+  usarDatos(await conSesion('abrir_registro'));
+  pantallaPrincipal();
+  pintarCampana();
+  pintar();
+}
+function usarDatos(d) {
+  ({ proveedores, categorias, centros } = d);
   proveedores.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base', numeric: true }));
   if (!categorias.some(c => c.id === filtros.categoria)) filtros.categoria = '';
   if (!categorias.some(c => c.tipos.some(t => t.id === +filtros.tipo))) filtros.tipo = '';
-  pantallaPrincipal();
-  pintar();
 }
 function selectorTema() {
   const s = h('select', { class: 'vidrio', 'aria-label': 'Tema', onchange: e => ponerTema(e.target.value) }, Object.entries(TEMAS).map(([k, v]) => h('option', { value: k }, v)));
@@ -375,10 +400,12 @@ function pantallaPrincipal() {
     h('header', {}, paisaje(), h('div', {}, h('h1', {}, 'Registro de proveedores'), h('p', { id: 'cuenta', role: 'status' })),
       h('nav', { 'aria-label': 'Opciones' },
         h('button', { type: 'button', class: 'vidrio', onclick: descargar }, 'Descargar para Excel'),
-        usuario.es_admin && h('button', { type: 'button', class: 'vidrio', onclick: e => accion(e.currentTarget, null, verEquipo) }, 'Equipo'),
+        usuario.es_admin && h('button', { type: 'button', class: 'vidrio', id: 'equipo', onclick: e => accion(e.currentTarget, null, verEquipo) }, 'Equipo'),
         usuario.es_admin && h('button', { type: 'button', class: 'vidrio', onclick: verListas }, 'Tipos y centros'),
+        h('button', { type: 'button', class: 'vidrio', onclick: verTutorial }, 'Cómo funciona'),
+        h('button', { type: 'button', class: 'vidrio campana', id: 'campana', onclick: e => accion(e.currentTarget, null, verAvisos) }),
         selectorTema(),
-        h('button', { type: 'button', class: 'vidrio', onclick: verPerfil, 'aria-label': 'Mi perfil' }, inicial(usuario.nombre), usuario.nombre))),
+        h('button', { type: 'button', class: 'vidrio', id: 'perfil', onclick: verPerfil, 'aria-label': 'Mi perfil' }, inicial(usuario.nombre), usuario.nombre))),
     h('div', { class: 'buscador' }, h('div', { class: 'linea' },
       h('input', { type: 'search', class: 'ancho', 'aria-label': 'Buscar', placeholder: 'Busca un proveedor o contacto', value: filtros.texto, oninput: e => cambiar('texto', e.target.value) }),
       elegir('Qué ofrece', 'tipo', 'Todos los tipos', ...categorias.map(c => h('optgroup', { label: c.nombre }, c.tipos.map(opcion)))),
@@ -613,6 +640,122 @@ function verListas() {
   ventana.querySelectorAll('details').forEach((d, i) => { d.open = !!abiertas[i]; });
 }
 
+/* ---------- Avisos ---------- */
+let avisos = { pendientes: 0, avisos: [] }, ultimoAviso = null;
+const HECHOS = { alta: 'añadió el proveedor', cambio: 'cambió', baja: 'eliminó el proveedor', tipo: 'añadió el tipo', categoria: 'añadió la categoría' };
+const TITULO = document.title;
+function pintarCampana() {
+  const n = avisos.pendientes, c = document.getElementById('campana');
+  document.title = n ? `(${n}) ${TITULO}` : TITULO;
+  if (!c) return;
+  const dibujo = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), trazo = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  dibujo.setAttribute('viewBox', '0 0 24 24'); dibujo.setAttribute('aria-hidden', 'true');
+  trazo.setAttribute('d', 'M6 9a6 6 0 0 1 12 0c0 6 2 7 2 8H4c0-1 2-2 2-8M10 20.5a2.2 2.2 0 0 0 4 0');
+  dibujo.append(trazo);
+  c.setAttribute('aria-label', n ? `Avisos, ${n} sin leer` : 'Avisos');
+  c.replaceChildren(dibujo, 'Avisos', ...(n ? [h('span', { class: 'cuantos' }, n > 99 ? '99+' : String(n))] : []));
+}
+const hace = f => {
+  const min = Math.round((Date.now() - new Date(f)) / 60000);
+  if (min < 1) return 'ahora mismo';
+  if (min < 60) return `hace ${min} min`;
+  if (min < 1440) return `hace ${Math.floor(min / 60)} h`;
+  return fecha(f);
+};
+// Mira si hay novedades. Si las hay, avisa y pone al día los proveedores sin tocar lo que se esté haciendo.
+async function mirarAvisos() {
+  if (!token || document.hidden) return;
+  const mio = token;
+  try {
+    const r = await conSesion('ver_avisos');
+    if (mio !== token) return;
+    const antes = ultimoAviso, nuevos = r.avisos.filter(a => antes !== null && a.id > antes);
+    avisos = r; ultimoAviso = r.avisos[0]?.id ?? 0;
+    pintarCampana();
+    if (!nuevos.length) return;
+    const ajenos = nuevos.filter(a => !a.mio);
+    if (ajenos.length) avisar(ajenos.length === 1 ? `${ajenos[0].autor} ${HECHOS[ajenos[0].accion]} ${ajenos[0].titulo}` : `Hay ${ajenos.length} avisos nuevos`);
+    if (ajenos.length && !ventana.open && !guia.open) {
+      const datos = await conSesion('abrir_registro');
+      if (mio !== token || ventana.open || guia.open) return;
+      const escribiendo = document.activeElement?.type === 'search' && document.activeElement.selectionStart;
+      usarDatos(datos); pantallaPrincipal(); pintarCampana(); pintar();
+      if (typeof escribiendo === 'number') { const b = document.querySelector('[type=search]'); b.focus(); b.setSelectionRange(escribiendo, escribiendo); }
+    }
+  } catch {} // sin conexión: se vuelve a mirar en la siguiente vuelta
+}
+setInterval(mirarAvisos, 60000);
+document.addEventListener('visibilitychange', mirarAvisos);
+async function verAvisos() {
+  await mirarAvisos();
+  const lista = avisos.avisos;
+  abrir(tituloVentana('Avisos'), lista.length
+    ? h('ul', { class: 'avisos' }, lista.map(a => {
+      const p = proveedores.find(x => x.id === a.proveedor_id);
+      return h('li', { class: a.pendiente ? 'pendiente' : null }, inicial(a.autor), h('div', {},
+        h('p', {}, h('strong', {}, a.mio ? 'Tú' : a.autor), ` ${(a.mio ? MIOS : HECHOS)[a.accion]} `, p ? h('button', { type: 'button', class: 'texto', onclick: () => ver(p) }, a.titulo) : h('strong', {}, a.titulo)),
+        a.detalle && h('p', { class: 'menor' }, { alta: 'Ofrece: ', cambio: 'Cambios: ', tipo: 'En la categoría ', categoria: 'Primer tipo: ' }[a.accion] + a.detalle),
+        h('p', { class: 'menor' }, hace(a.creado_en), a.pendiente && '. Sin leer')));
+    }))
+    : h('p', {}, 'Todavía no hay avisos. Aquí saldrá quién añade, cambia o elimina un proveedor, y los tipos y categorías nuevos.'),
+    h('div', { class: 'botones' }, botonCerrar()));
+  if (avisos.pendientes) {
+    await conSesion('marcar_avisos', { p_hasta: lista[0].creado_en });
+    avisos = { pendientes: 0, avisos: lista.map(a => ({ ...a, pendiente: false })) };
+    pintarCampana();
+  }
+}
+const MIOS = { alta: 'añadiste el proveedor', cambio: 'cambiaste', baja: 'eliminaste el proveedor', tipo: 'añadiste el tipo', categoria: 'añadiste la categoría' };
+
+/* ---------- Tutorial ---------- */
+function verTutorial() {
+  const pasos = [
+    [null, 'Así funciona el registro', 'Aquí están los proveedores de la cadena y sus contactos. Te enseñamos lo básico en un minuto.'],
+    ['.buscador .linea', 'Busca y filtra', 'Escribe un nombre, un teléfono o lo que necesitas. También puedes elegir un tipo o un centro.'],
+    ['.pestanas', 'Mira por categoría', 'Cada color es una categoría. Un proveedor que ofrece varias cosas sale en todas las que le tocan.'],
+    [document.querySelector('.fila') ? '.fila' : '.categoria', 'Abre una ficha', 'Pulsa un proveedor para ver sus datos y contactos. Con "Editar" los corriges o los completas.'],
+    ['.buscador .principal', 'Añade un proveedor', 'Basta con el nombre, lo que ofrece y el centro. Si falta un tipo o una categoría, lo añades en el mismo formulario.'],
+    ['#campana', 'Entérate de los cambios', 'El número indica lo que han cambiado los demás y aún no has visto. Púlsalo para ver quién hizo qué.'],
+    usuario.es_admin && ['#equipo', 'Gestiona el equipo', 'Solo lo ven los administradores: el código de empresa y las cuentas. Al lado, en "Tipos y centros", cambias las listas.'],
+    ['#perfil', 'Tu perfil', 'Aquí cambias tu nombre, tu puesto y tu PIN. Para repetir este tutorial, pulsa "Cómo funciona".']
+  ].filter(Boolean);
+  let i = 0;
+  const foco = h('div', { class: 'foco' }), globo = h('div', { class: 'globo' });
+  const colocar = () => {
+    const e = pasos[i][0] && document.querySelector(pasos[i][0]), alto = innerHeight, ancho = innerWidth, g = globo.getBoundingClientRect();
+    const c = e ? e.getBoundingClientRect() : { left: ancho / 2, top: alto / 2, width: 0, height: 0, bottom: alto / 2 };
+    Object.assign(foco.style, { left: c.left - 8 + 'px', top: c.top - 8 + 'px', width: c.width + 16 + 'px', height: c.height + 16 + 'px', visibility: 'visible' });
+    foco.style.opacity = '1';
+    let y = !e ? (alto - g.height) / 2 : c.bottom + 24 + g.height < alto ? c.bottom + 24 : c.top - 24 - g.height;
+    y = Math.max(12, Math.min(y, alto - g.height - 12));
+    const x = !e ? (ancho - g.width) / 2 : Math.max(12, Math.min(c.left, ancho - g.width - 12));
+    Object.assign(globo.style, { left: x + 'px', top: y + 'px' });
+  };
+  const ir = n => {
+    i = n;
+    const [donde, titulo, texto] = pasos[i], ultimo = i === pasos.length - 1;
+    const sigue = h('button', { type: 'button', class: 'boton principal', onclick: () => ultimo ? guia.close() : ir(i + 1) }, ultimo ? 'Empezar' : 'Siguiente');
+    globo.replaceChildren(h('h2', { id: 'titulo-guia' }, titulo), h('p', {}, texto), h('div', { class: 'botones' }, sigue,
+      i > 0 && h('button', { type: 'button', class: 'boton', onclick: () => ir(i - 1) }, 'Atrás'),
+      !ultimo && h('button', { type: 'button', class: 'texto', onclick: () => guia.close() }, 'Saltar'), h('span', { class: 'menor aparte' }, `${i + 1} de ${pasos.length}`)));
+    const e = donde && document.querySelector(donde);
+    if (e?.closest('header, .buscador') || !e) scrollTo(0, 0); else e.scrollIntoView({ block: 'center' });
+    colocar(); sigue.focus({ preventScroll: true });
+  };
+  guia.replaceChildren(foco, globo);
+  guia.showModal(); ir(0);
+  addEventListener('resize', colocar);
+  guia.addEventListener('close', () => {
+    removeEventListener('resize', colocar); scrollTo(0, 0);
+    if (token && !usuario.tutorial_visto) { usuario.tutorial_visto = true; conSesion('terminar_tutorial').catch(() => {}); }
+  }, { once: true });
+}
+async function empezar() {
+  await cargar();
+  await mirarAvisos();
+  if (!usuario.tutorial_visto && !guia.open) verTutorial();
+}
+
 /* ---------- Descargar ---------- */
 function descargar() {
   const lista = filtrados();
@@ -631,7 +774,7 @@ function descargar() {
 async function iniciar() {
   if (!token) return pantallaEntrar();
   app.replaceChildren(h('div', { class: 'entrada' }, paisaje(), h('div', { class: 'portada' }, h('p', { role: 'status' }, 'Abriendo el registro'))));
-  try { usuario = await conSesion('yo'); await cargar(); }
+  try { usuario = await conSesion('yo'); await empezar(); }
   catch (e) {
     if (!token) return;
     app.replaceChildren(h('div', { class: 'entrada' }, paisaje(), h('div', { class: 'portada' }, h('h1', {}, 'No se ha podido abrir el registro'), h('p', {}, e.message),

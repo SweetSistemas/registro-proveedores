@@ -30,11 +30,11 @@ function rpc(fn, args) {
 }
 
 // ---------- Permisos ----------
-for (const t of ['ajustes', 'usuarios', 'sesiones', 'proveedores', 'categorias', 'tipos', 'centros', 'proveedor_tipos', 'proveedor_centros', 'contactos'])
+for (const t of ['ajustes', 'usuarios', 'sesiones', 'proveedores', 'categorias', 'tipos', 'centros', 'proveedor_tipos', 'proveedor_centros', 'contactos', 'avisos'])
   assert.throws(() => psql(BD, `set role anon; select * from privado.${t}`), /permission denied/);
 assert.throws(() => psql(BD, `set role anon; select privado.hash_pin('1234')`), /permission denied/);
 assert.equal(psql(BD, `select count(*) from pg_proc where pronamespace = 'public'::regnamespace and has_function_privilege('authenticated', oid, 'execute')`), '0');
-for (const fn of ['abrir_registro', 'admin_panel', 'yo']) assert.match(rpc(fn, { p_token: 'x' }).body, /P0401/);
+for (const fn of ['abrir_registro', 'admin_panel', 'yo', 'ver_avisos', 'terminar_tutorial']) assert.match(rpc(fn, { p_token: 'x' }).body, /P0401/);
 assert.match(rpc('registrarse', { p_codigo: 'malo', p_nombre: 'Intruso X', p_puesto: 'Nada', p_pin: '1234' }).body, /código de empresa/);
 
 // ---------- Web ----------
@@ -48,6 +48,8 @@ pagina.on('console', m => { if (m.type() === 'error' && !/400|Failed to load res
 const foto = n => capturas && pagina.screenshot({ path: `${capturas}/${n}.png` });
 const pulsar = n => pagina.getByRole('button', { name: n, exact: true }).last().click();
 const espera = t => pagina.getByText(t).first().waitFor({ timeout: 5000 });
+// El globo del tutorial se ve entero
+const dentro = async () => assert.ok(await pagina.locator('.globo').evaluate(e => { const c = e.getBoundingClientRect(); return c.left >= 0 && c.top >= 0 && c.right <= innerWidth && c.bottom <= innerHeight; }), 'globo fuera de la pantalla');
 const entrar = async (n, p) => { await pagina.getByLabel('Nombre y apellido').fill(n); await pagina.getByLabel('PIN').fill(p); await pulsar('Entrar'); };
 
 await pagina.goto('https://registro.prueba/');
@@ -62,6 +64,11 @@ await pagina.getByLabel('Puesto').fill('Recepción');
 await pagina.getByLabel('PIN de 4 cifras').fill('2222'); await pagina.getByLabel('Repite el PIN').fill('2223');
 await pulsar('Crear cuenta'); await espera('no coinciden');
 await pagina.getByLabel('Repite el PIN').fill('2222'); await pulsar('Crear cuenta');
+// La primera vez sale el tutorial; al terminarlo no vuelve a salir solo
+await espera('Así funciona el registro'); await foto('13-tutorial');
+for (const t of ['Busca y filtra', 'Mira por categoría', 'Abre una ficha', 'Añade un proveedor', 'Entérate de los cambios', 'Tu perfil']) { await pulsar('Siguiente'); await espera(t); await dentro(); if (t.startsWith('Entérate')) { await pagina.waitForTimeout(350); await foto('14-tutorial-avisos'); } }
+await Promise.all([pagina.waitForResponse(/terminar_tutorial/), pulsar('Empezar')]); await pagina.reload(); await espera('Todavía no hay proveedores'); assert.ok(!(await pagina.locator('#guia').isVisible()));
+await pulsar('Cómo funciona'); await espera('1 de 7'); await pagina.keyboard.press('Escape');
 await espera('Todavía no hay proveedores'); await foto('2-vacia');
 assert.equal(await pagina.getByRole('button', { name: 'Equipo' }).count(), 0);
 
@@ -163,7 +170,26 @@ await pagina.locator('.pestanas').getByText('Eventos').click(); assert.equal(awa
 for (const [f, a] of [['admin_renombrar_categoria', { p_id: 1, p_nombre: 'Nada' }], ['admin_quitar_categoria', { p_id: 1 }]]) assert.match(rpc(f, { p_token: tokenBerta, ...a }).body, /Solo un administrador/);
 assert.match(rpc('crear_tipo', { p_token: 'x', p_categoria_id: 1, p_nombre: 'Nada' }).body, /P0401/);
 assert.match(rpc('crear_categoria', { p_token: 'x', p_nombre: 'Nada', p_tipo: 'Nada' }).body, /P0401/);
-await pagina.getByLabel('Mi perfil').click(); await pulsar('Cerrar sesión'); await entrar('Ana Admin', '1111'); await espera('Descargar');
+assert.equal(JSON.parse(rpc('ver_avisos', { p_token: tokenBerta }).body).pendientes, 0);
+await pagina.getByLabel('Mi perfil').click(); await pulsar('Cerrar sesión'); await entrar('Ana Admin', '1111');
+// Avisos: a Ana le constan los de Berta; a Berta no le contaban los suyos
+await espera('1 de 8'); for (let i = 0; i < 7; i++) { await pulsar('Siguiente'); await dentro(); } await pulsar('Empezar');
+await pagina.getByLabel(/^Avisos, \d+ sin leer$/).click(); await espera('Berta Pérez Gil'); await espera('Cambios: qué ofrece, contactos'); await espera('En la categoría Suministros'); await espera('Primer tipo: Música'); await pagina.waitForTimeout(400); await foto('15-avisos');
+await v.getByRole('button', { name: 'Flores de prueba' }).click(); await v.getByText('Lo apuntó Berta').waitFor(); await pulsar('Cerrar');
+await pagina.getByLabel('Avisos', { exact: true }).waitFor(); await Promise.all([pagina.waitForResponse(/ver_avisos/), pagina.reload()]); await pagina.waitForFunction(() => ultimoAviso !== null); await espera('Descargar'); await pagina.getByLabel('Avisos', { exact: true }).waitFor();
+// Llega uno nuevo con la página abierta: avisa, cuenta y actualiza la lista sin perder lo que se escribe
+await pagina.getByLabel('Buscar').fill('de prueba');
+const datosFlores = { nombre: 'Aviso de prueba', tipos: [1], centros: [1], contactos: [] };
+// La sesión de Berta se cerró arriba: vuelve a entrar desde otro sitio
+const otraBerta = JSON.parse(rpc('entrar', { p_nombre: 'Berta Pérez Gil', p_pin: '2222' }).body).token;
+const idNuevo = JSON.parse(rpc('guardar_proveedor', { p_token: otraBerta, p_id: null, p_version: null, p_datos: datosFlores }).body);
+await pagina.evaluate(() => mirarAvisos()); await espera('Berta Pérez Gil añadió el proveedor Aviso de prueba'); await pagina.getByLabel('Avisos, 1 sin leer').waitFor();
+await pagina.getByRole('button', { name: 'Aviso de prueba' }).waitFor(); assert.equal(await pagina.getByLabel('Buscar').inputValue(), 'de prueba'); await pagina.getByLabel('Buscar').fill('');
+// Guardar sin cambiar nada no avisa; una carga por SQL tampoco
+const version = psql(BD, `select to_json(actualizado_en) #>> '{}' from privado.proveedores where id = '${idNuevo}'`), cuantos = () => psql(BD, 'select count(*) from privado.avisos'), habia = cuantos();
+assert.equal(rpc('guardar_proveedor', { p_token: otraBerta, p_id: idNuevo, p_version: version, p_datos: datosFlores }).status, 200);
+psql(BD, `insert into privado.proveedores (nombre) values ('Cargado por SQL')`); assert.equal(cuantos(), habia);
+psql(BD, `delete from privado.proveedores where nombre in ('Cargado por SQL', 'Aviso de prueba')`); await pagina.reload(); await espera('5 proveedores');
 await pulsar('Equipo'); await espera(codigo); await foto('6-equipo');
 await pagina.locator('.persona', { hasText: 'Berta' }).getByText('PIN nuevo').click(); await pulsar('Crear PIN provisional'); await espera('PIN provisional de');
 const provisional = await pagina.locator('.codigo').textContent(); assert.match(provisional, /^\d{4}$/); await pulsar('Cerrar');
@@ -172,6 +198,7 @@ await pulsar('Equipo'); await pagina.getByLabel('Código nuevo').fill('nuevo-1')
 await pagina.locator('.persona', { hasText: 'Berta' }).getByText('Eliminar').click(); await pulsar('Eliminar cuenta'); await espera('1 persona'); await pulsar('Cerrar');
 await espera('5 proveedores');
 await abrirFicha('Red de prueba'); await pulsar('Eliminar'); await pulsar('Eliminar proveedor'); await espera('4 proveedores');
+assert.equal(psql(BD, `select accion || ' ' || titulo from privado.avisos order by id desc limit 1`), 'baja Red de prueba');
 
 // Tipos y centros
 await pulsar('Tipos y centros'); await v.getByText('Centros (10)').click(); await foto('8-listas');
@@ -195,6 +222,7 @@ for (let i = 0; i < 5; i++) assert.match(rpc('entrar', { p_nombre: 'Ana Admin', 
 assert.match(rpc('entrar', { p_nombre: 'Ana Admin', p_pin: '1111' }).body, /Demasiados intentos/);
 assert.ok(await pagina.evaluate(() => [...document.querySelectorAll('main, main *')].every(e => [...e.childNodes].every(n => n.data !== '0'))), 'cero suelto');
 await pagina.setViewportSize({ width: 390, height: 844 }); await foto('7-movil');
+await pulsar('Cómo funciona'); for (let i = 0; i < 7; i++) { await dentro(); await pulsar('Siguiente'); } await dentro(); await pagina.waitForTimeout(350); await foto('16-movil-tutorial'); await pulsar('Empezar');
 assert.ok(await pagina.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'desborda en móvil');
 psql(BD, `update privado.sesiones set caduca_en = now() - interval '1 minute'`);
 await pagina.reload(); await espera('ha caducado');
